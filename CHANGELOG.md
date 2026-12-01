@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This file is maintained by release-please from Conventional-Commit PR titles; do not edit it by hand.
 Entries before the release-please adoption were written manually.
 
+## [0.12.8](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/compare/v0.12.7...v0.12.8) (2026-12-01)
+
+
+### Bug Fixes
+
+* return a 400 validation error for Django ValidationError ([#70](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/issues/70)) ([83c013b](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/commit/83c013b207915d7f95de8102ff40a9ad4d5d7edb))
+
 ## [0.12.7](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/compare/v0.12.6...v0.12.7) (2026-12-01)
 
 
