@@ -223,5 +223,13 @@ def test_django_validation_error_matches_drf_serializer_error_format():
     assert _body(django_response) == _body(drf_response)
 
 
+def test_django_validation_error_field_named_message_stays_a_field_error():
+    exception = DjangoValidationError({"message": [DjangoValidationError("too long", code="max_length")]})
+
+    assert _field_errors(ErrorResponse.handle_exception(exception)) == {
+        "message": [{"message": "too long", "code": "max_length"}]
+    }
+
+
 def test_django_validation_error_is_registered_for_debug_json_responses():
     assert issubclass(DjangoValidationError, ErrorResponse.get_registered_exception_types())

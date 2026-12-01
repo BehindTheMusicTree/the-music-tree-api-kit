@@ -248,8 +248,8 @@ class ErrorResponse:
         - Message and code
 
         Args:
-            exception: AppValidationException or DrfValidationError; handle_exception converts a
-                DjangoValidationError to a DrfValidationError first, so both share one format
+            exception: AppValidationException or DrfValidationError (a DjangoValidationError goes
+                through _from_django_validation_error, which produces the DrfValidationError field format)
 
         Returns:
             JsonResponse with one of these formats:
@@ -432,23 +432,25 @@ class ErrorResponse:
         )
 
     @staticmethod
-    def _drf_validation_error_from_django(exception: DjangoValidationError) -> DrfValidationError:
+    def _from_django_validation_error(exception: DjangoValidationError) -> JsonResponse:
         # Same contract as serializer errors: every message with its code, and Django's NON_FIELD_ERRORS
-        # key ("__all__") under DRF's non-field key, which as_serializer_error leaves untouched.
+        # key ("__all__") under DRF's non-field key, which as_serializer_error leaves untouched. Formatted
+        # per field directly: the DRF path's top-level "message" shortcut would swallow a field of that name.
         detail = as_serializer_error(exception)
         if NON_FIELD_ERRORS in detail:
             detail[api_settings.NON_FIELD_ERRORS_KEY] = detail.pop(NON_FIELD_ERRORS)
-        return DrfValidationError(detail)
-
-    @staticmethod
-    def _from_django_validation_error(exception: DjangoValidationError) -> JsonResponse:
-        return ErrorResponse._from_validation_error(ErrorResponse._drf_validation_error_from_django(exception))
+        return ErrorResponse.create_error_response(
+            error_detail=ErrorResponse._format_from_drf_validation_error_detail(
+                DrfValidationErrorResponseDetail.convert_error_detail_to_dict(detail)
+            ),
+            api_error_code=ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT,
+        )
 
     @classmethod
     def handle_exception(cls, exc: Exception) -> JsonResponse:
         """Routes different types of exceptions to their appropriate handlers."""
         if isinstance(exc, DjangoValidationError):
-            exc = ErrorResponse._drf_validation_error_from_django(exc)
+            return ErrorResponse._from_django_validation_error(exc)
         if isinstance(exc, DrfValidationError):
             converted = AppValidationException._detect_and_convert_from_drf_exception(exc)
             if converted:

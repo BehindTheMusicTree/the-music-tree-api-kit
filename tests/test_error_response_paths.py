@@ -125,7 +125,7 @@ def test_drf_validation_errors_map_to_400(exc):
         DjangoValidationError(["a", "b"]),
     ],
 )
-def test_django_validation_errors_format_directly(exc):
-    response = ErrorResponse._from_validation_error(exc)
+def test_django_validation_errors_are_handled_as_field_errors(exc):
+    response = ErrorResponse.handle_exception(exc)
     assert response.status_code == 400
-    assert _body(response)["details"]
+    assert _body(response)["details"]["fieldErrors"]
