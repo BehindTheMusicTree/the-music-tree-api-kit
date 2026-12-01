@@ -1,7 +1,7 @@
 import re
 from typing import Any
 
-from django.core.exceptions import DisallowedHost
+from django.core.exceptions import NON_FIELD_ERRORS, DisallowedHost
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from django.http import Http404, JsonResponse
@@ -18,6 +18,8 @@ from rest_framework.exceptions import (
 )
 from rest_framework.exceptions import ErrorDetail as DRFErrorDetail
 from rest_framework.exceptions import ValidationError as DrfValidationError
+from rest_framework.serializers import as_serializer_error
+from rest_framework.settings import api_settings
 
 from the_music_tree_api_kit.exception.validation.app.AppValidationException import AppValidationException
 from the_music_tree_api_kit.exception.validation.FieldValidationErrorCode import FieldValidationErrorCode
@@ -235,7 +237,7 @@ class ErrorResponse:
 
     @staticmethod
     def _from_validation_error(
-        exception: AppValidationException | DrfValidationError | DjangoValidationError,
+        exception: AppValidationException | DrfValidationError,
     ) -> JsonResponse:
         """
         Custom validation error that maintains a consistent structure through DRF's middleware.
@@ -246,7 +248,8 @@ class ErrorResponse:
         - Message and code
 
         Args:
-            exception: Can be one of AppValidationException, DrfValidationError, or DjangoValidationError
+            exception: AppValidationException or DrfValidationError; handle_exception converts a
+                DjangoValidationError to a DrfValidationError first, so both share one format
 
         Returns:
             JsonResponse with one of these formats:
@@ -284,24 +287,7 @@ class ErrorResponse:
                 }
             }
 
-            3. For DjangoValidationError with message_dict:
-            {
-                "code": 2001,
-                "message": "Bad Request",
-                "success": false,
-                "details": {
-                    "message": "One or more fields contain invalid data...",
-                    "code": "invalid_input",
-                    "fieldErrors": {
-                        "fieldName": [{
-                            "message": "Error message",
-                            "code": "validation_error"
-                        }]
-                    }
-                }
-            }
-
-            4. For generic validation error:
+            3. For generic validation error:
             {
                 "code": 2001,
                 "message": "Bad Request",
@@ -358,42 +344,6 @@ class ErrorResponse:
                     else {ErrorResponseFields.DETAILS: error_detail},
                 },
                 ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT,
-            )
-
-        if isinstance(exception, DjangoValidationError):
-            if hasattr(exception, "message_dict"):
-                # Multiple field errors
-                formatted_error = {
-                    "message": ErrorResponseFields.MESSAGES[ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT],
-                    "code": "invalid_input",
-                    ErrorResponseFields.FIELD_ERRORS: {
-                        to_camel_case(field): [
-                            {
-                                "message": msgs[0],
-                                "code": ErrorResponseFields.DefaultFieldValidationValues.NonDbIntegrityError.CODE,
-                            }
-                        ]
-                        for field, msgs in exception.message_dict.items()
-                    },
-                }
-                return ErrorResponse.create_error_response(
-                    error_detail=formatted_error, api_error_code=ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT
-                )
-            # Single error message
-            formatted_error = {
-                "message": ErrorResponseFields.MESSAGES[ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT],
-                "code": "invalid_input",
-                ErrorResponseFields.FIELD_ERRORS: {
-                    ErrorResponseFields.DETAILS: [
-                        {
-                            "message": str(exception.messages[0] if exception.messages else exception),
-                            "code": ErrorResponseFields.DefaultFieldValidationValues.NonDbIntegrityError.CODE,
-                        }
-                    ]
-                },
-            }
-            return ErrorResponse.create_error_response(
-                error_detail=formatted_error, api_error_code=ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT
             )
 
         # Generic validation error
@@ -481,9 +431,24 @@ class ErrorResponse:
             api_error_code=ApiErrorCodeNumeric.SECURITY_ERROR,
         )
 
+    @staticmethod
+    def _drf_validation_error_from_django(exception: DjangoValidationError) -> DrfValidationError:
+        # Same contract as serializer errors: every message with its code, and Django's NON_FIELD_ERRORS
+        # key ("__all__") under DRF's non-field key, which as_serializer_error leaves untouched.
+        detail = as_serializer_error(exception)
+        if NON_FIELD_ERRORS in detail:
+            detail[api_settings.NON_FIELD_ERRORS_KEY] = detail.pop(NON_FIELD_ERRORS)
+        return DrfValidationError(detail)
+
+    @staticmethod
+    def _from_django_validation_error(exception: DjangoValidationError) -> JsonResponse:
+        return ErrorResponse._from_validation_error(ErrorResponse._drf_validation_error_from_django(exception))
+
     @classmethod
     def handle_exception(cls, exc: Exception) -> JsonResponse:
         """Routes different types of exceptions to their appropriate handlers."""
+        if isinstance(exc, DjangoValidationError):
+            exc = ErrorResponse._drf_validation_error_from_django(exc)
         if isinstance(exc, DrfValidationError):
             converted = AppValidationException._detect_and_convert_from_drf_exception(exc)
             if converted:
@@ -500,6 +465,8 @@ class ErrorResponse:
 
 
 ErrorResponse.register_handler(DrfValidationError, ErrorResponse._from_validation_error)
+# Routed by handle_exception; registered so custom_exception_handler answers in JSON under DEBUG.
+ErrorResponse.register_handler(DjangoValidationError, ErrorResponse._from_django_validation_error)
 ErrorResponse.register_handler(IntegrityError, ErrorResponse._from_unhandled_integrity_error)
 ErrorResponse.register_handler((NotAuthenticated, AuthenticationFailed), ErrorResponse._from_authentication_exception)
 ErrorResponse.register_handler(ParseError, ErrorResponse._from_content_type_exception)

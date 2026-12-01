@@ -1,11 +1,14 @@
 import json
 
 import pytest
+from django.core.exceptions import NON_FIELD_ERRORS
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404
 from rest_framework import status
 from rest_framework.exceptions import (
     APIException,
     AuthenticationFailed,
+    ErrorDetail,
     MethodNotAllowed,
     NotAcceptable,
     NotAuthenticated,
@@ -13,6 +16,7 @@ from rest_framework.exceptions import (
     PermissionDenied,
     Throttled,
 )
+from rest_framework.exceptions import ValidationError as DrfValidationError
 
 from the_music_tree_api_kit.view.error.ApiErrorCode import ApiErrorCodeNumeric
 from the_music_tree_api_kit.view.error.ErrorResponse import ErrorResponse
@@ -177,3 +181,47 @@ def test_unsafe_code_characters_are_stripped_from_description():
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
     assert response["WWW-Authenticate"] == 'Bearer error="invalid_token", error_description="badcode"'
+
+
+def _field_errors(response):
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    body = _body(response)
+    assert body["code"] == ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT
+    return body["details"]["fieldErrors"]
+
+
+def test_django_validation_error_field_dict_keeps_every_message_and_code():
+    exception = DjangoValidationError(
+        {"first_name": [DjangoValidationError("bad", code="invalid"), DjangoValidationError("long", code="max_length")]}
+    )
+
+    assert _field_errors(ErrorResponse.handle_exception(exception)) == {
+        "firstName": [{"message": "bad", "code": "invalid"}, {"message": "long", "code": "max_length"}]
+    }
+
+
+def test_django_validation_error_plain_message_is_a_non_field_error():
+    exception = DjangoValidationError("“abc” is not a valid UUID.", code="invalid")
+
+    assert _field_errors(ErrorResponse.handle_exception(exception)) == {
+        "nonFieldErrors": [{"message": "“abc” is not a valid UUID.", "code": "invalid"}]
+    }
+
+
+def test_django_validation_error_all_key_maps_to_non_field_errors():
+    exception = DjangoValidationError({NON_FIELD_ERRORS: [DjangoValidationError("clash", code="unique_together")]})
+
+    assert _field_errors(ErrorResponse.handle_exception(exception)) == {
+        "nonFieldErrors": [{"message": "clash", "code": "unique_together"}]
+    }
+
+
+def test_django_validation_error_matches_drf_serializer_error_format():
+    django_response = ErrorResponse.handle_exception(DjangoValidationError({"name": ["bad"]}, code="invalid"))
+    drf_response = ErrorResponse.handle_exception(DrfValidationError({"name": [ErrorDetail("bad", code="invalid")]}))
+
+    assert _body(django_response) == _body(drf_response)
+
+
+def test_django_validation_error_is_registered_for_debug_json_responses():
+    assert issubclass(DjangoValidationError, ErrorResponse.get_registered_exception_types())
