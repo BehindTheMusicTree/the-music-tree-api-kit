@@ -19,13 +19,6 @@ def test_field_name_strips_app_metadata_prefix():
     assert _field_name_for_error_response("plain_field") == "plainField"
 
 
-def test_get_error_code_variants():
-    assert ErrorResponse._get_error_code({"unknown_fields": {"code": "bad"}}) == "bad"
-    assert ErrorResponse._get_error_code(ErrorDetail("x", code="c1")) == "c1"
-    assert ErrorResponse._get_error_code("plain", default_code="d") == "d"
-    assert ErrorResponse._convert_fields_to_list([1, "a"]) == ["1", "a"]
-
-
 def test_registered_exception_types_follow_registration():
     class _Custom(Exception):
         pass

@@ -42,19 +42,7 @@ The error format follows these conventions:
     }
 }
 
-3. Unknown/Invalid Fields Error:
-{
-    "unknown_fields": {
-        "message": "Unknown field(s) detected: sort_by, invalid_filter",
-        "code": "invalid_fields",
-        "details": {
-            "fields": ["sort_by", "invalid_filter"],
-            "allowed_fields": ["name", "created_at", "status"]
-        }
-    }
-}
-
-4. Duplicate Fields Error:
+3. Duplicate Fields Error:
 {
     "duplicate_fields": {
         "message": "Duplicate fields found: name, email",
@@ -65,7 +53,7 @@ The error format follows these conventions:
     }
 }
 
-5. Invalid Filters Error:
+4. Invalid Filters Error:
 {
     "filters": {
         "message": "Invalid filter parameters",
@@ -77,7 +65,7 @@ The error format follows these conventions:
     }
 }
 
-6. Combined Multiple Error Types:
+5. Combined Multiple Error Types:
 {
     "email": {
         "message": "Invalid email format",
@@ -85,13 +73,6 @@ The error format follows these conventions:
         "details": {
             "value": "invalid-email",
             "format": "must be a valid email address"
-        }
-    },
-    "unknown_fields": {
-        "message": "Unknown field(s) detected: rating",
-        "code": "invalid_fields",
-        "details": {
-            "fields": ["rating"]
         }
     },
     "duplicate_fields": {
@@ -103,7 +84,7 @@ The error format follows these conventions:
     }
 }
 
-7. Integrity Error:
+6. Integrity Error:
 {
     "integrity_error": {
         "message": "User with this email already exists",
@@ -228,13 +209,6 @@ class DrfValidationErrorResponseDetail:
         if isinstance(obj, list):
             return [DrfValidationErrorResponseDetail.convert_error_detail_to_dict(item) for item in obj]
         if isinstance(obj, dict):
-            if "unknown_fields" in obj:
-                unknown_fields = obj["unknown_fields"]
-                return {
-                    "message": str(unknown_fields["message"]),
-                    "code": str(unknown_fields["code"]),
-                    "fields": [str(f) for f in unknown_fields["fields"]],
-                }
             return {
                 key: DrfValidationErrorResponseDetail.convert_error_detail_to_dict(value) for key, value in obj.items()
             }

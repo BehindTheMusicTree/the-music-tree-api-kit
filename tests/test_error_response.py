@@ -233,3 +233,35 @@ def test_django_validation_error_field_named_message_stays_a_field_error():
 
 def test_django_validation_error_is_registered_for_debug_json_responses():
     assert issubclass(DjangoValidationError, ErrorResponse.get_registered_exception_types())
+
+
+@pytest.mark.parametrize(
+    "exception",
+    [
+        DjangoValidationError({"unknown_fields": [DjangoValidationError("x", code="invalid")]}),
+        DrfValidationError({"unknown_fields": [ErrorDetail("x", code="invalid")]}),
+    ],
+)
+def test_field_named_unknown_fields_is_a_regular_field_error(exception):
+    assert _field_errors(ErrorResponse.handle_exception(exception)) == {
+        "unknownFields": [{"message": "x", "code": "invalid"}]
+    }
+
+
+@pytest.mark.parametrize(
+    "exception",
+    [
+        DjangoValidationError([]),
+        DjangoValidationError({}),
+        DrfValidationError({}),
+        DrfValidationError([]),
+        DrfValidationError({"name": []}),
+    ],
+)
+def test_validation_error_without_messages_has_no_empty_field_errors(exception):
+    response = ErrorResponse.handle_exception(exception)
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    details = _body(response)["details"]
+    assert details["code"] == "invalid_input"
+    assert "fieldErrors" not in details
