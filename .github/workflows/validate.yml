@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   lint:
+    timeout-minutes: 10
     name: Lint
     runs-on: ubuntu-latest
     steps:
@@ -37,6 +38,7 @@ jobs:
         run: uv run mypy src
 
   migration-check:
+    timeout-minutes: 10
     name: Fixture makemigrations check
     runs-on: ubuntu-latest
     env:
@@ -88,6 +90,7 @@ jobs:
         run: echo "Pytest applicable is ${{ steps.route.outputs.applicable }}" >>"$GITHUB_STEP_SUMMARY"
 
   pytest:
+    timeout-minutes: 10
     name: Pytest
     needs: route
     if: ${{ !cancelled() && needs.route.outputs.applicable != 'false' }}
@@ -118,9 +121,10 @@ jobs:
     needs: [pytest]
     permissions:
       contents: read
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@18b90bc9c64b9abab0a86e7ea74f65acac93aec1 # v6.6.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@092fa6c34b270f7170f03bef4993bffbaff01afd # v6.7.2
 
   tests-success:
+    timeout-minutes: 10
     name: Tests success
     if: always()
     needs: [route, pytest, coverage]
