@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This file is maintained by release-please from Conventional-Commit PR titles; do not edit it by hand.
 Entries before the release-please adoption were written manually.
 
+## [0.12.7](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/compare/v0.12.6...v0.12.7) (2026-12-01)
+
+
+### Bug Fixes
+
+* catch Django FieldDoesNotExist in get_related_model ([#68](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/issues/68)) ([1b08279](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/commit/1b08279dc7d74fe867eef55688c417521339ebc8))
+
 ## [0.12.6](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/compare/v0.12.5...v0.12.6) (2026-11-26)
 
 
