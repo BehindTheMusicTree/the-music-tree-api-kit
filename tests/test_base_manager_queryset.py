@@ -1,6 +1,7 @@
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
+from django.core.exceptions import FieldError
 from django.db.models import F, OrderBy, Q
 from rest_framework.exceptions import NotAuthenticated
 from rest_framework.test import APIRequestFactory
@@ -85,6 +86,14 @@ def test_get_related_model_paths():
     assert get_related_model(FixtureItem, "category") is FixtureCategory
     assert get_related_model(FixtureItem, "category__icontains") is FixtureCategory
     assert get_related_model(FixtureItem, "icontains") is FixtureItem
+    assert get_related_model(FixtureItem, "nope") is FixtureItem
+    assert get_related_model(FixtureItem, "category__nope") is FixtureCategory
+
+
+@pytest.mark.django_db
+def test_filter_with_invalid_related_path_raises_field_error():
+    with pytest.raises(FieldError):
+        list(FixtureItem.objects.filter(nope__name="x"))
 
 
 @pytest.mark.django_db

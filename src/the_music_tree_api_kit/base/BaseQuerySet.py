@@ -1,5 +1,6 @@
 from typing import Any
 
+from django.core.exceptions import FieldDoesNotExist
 from django.db import models
 from django.db.models import F, OrderBy, Q
 
@@ -29,7 +30,7 @@ def get_related_model(model: type[models.Model], field_path: str) -> type[models
             field = current_model._meta.get_field(part)
             if hasattr(field, "related_model") and field.related_model is not None:
                 current_model = field.related_model
-        except models.FieldDoesNotExist, AttributeError:
+        except FieldDoesNotExist:
             # If we hit an invalid field, stop traversing but return the last valid model
             break
 
