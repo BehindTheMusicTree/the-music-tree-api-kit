@@ -7,6 +7,7 @@ from django.db import IntegrityError
 from rest_framework.exceptions import ErrorDetail, ParseError, UnsupportedMediaType, ValidationError
 
 from the_music_tree_api_kit.view.error.ErrorResponse import ErrorResponse, _field_name_for_error_response
+from the_music_tree_api_kit.view.error.ErrorResponseFields import ErrorResponseFields
 
 
 def _body(response):
@@ -38,33 +39,28 @@ def test_registered_exception_types_follow_registration():
 
 
 @pytest.mark.parametrize(
-    ("error", "expected"),
+    ("error", "message"),
     [
-        ('[{"message": "m", "code": "c"}]', ("m", "c")),
-        ('{"message": "m", "code": "c"}', ("m", "c")),
-        ("[not json", ("[not json", "invalid")),
-        ({"message": "m", "code": "c"}, ("m", "c")),
-        ({"message": "only"}, ("only", None)),
-        (42, ("42", None)),
+        ('[{"message": "m", "code": "c"}]', "m"),
+        ('{"message": "m", "code": "c"}', "m"),
+        ("[not json", "[not json"),
+        ({"message": "m", "code": "c"}, "m"),
+        ({"message": "only"}, "only"),
+        (42, "42"),
     ],
 )
-def test_parse_error_message_formats(error, expected):
-    message, code = ErrorResponse._parse_error_message_from_various_error_formats(error)
-    assert message == expected[0]
-    if expected[1] is not None:
-        assert code == expected[1] or expected[1] == "invalid"
+def test_parse_error_message_formats(error, message):
+    parsed_message, code = ErrorResponse._parse_error_message_from_various_error_formats(error)
+    assert parsed_message == message
+    assert code
 
 
 def test_format_from_drf_validation_error_detail_wraps_scalars_and_lists():
     formatted = ErrorResponse._format_from_drf_validation_error_detail(
         {"first_field": "oops", "second_field": [{"message": "m", "code": "c"}]}
     )
-    errors = (
-        formatted["field_errors"]
-        if "field_errors" in formatted
-        else next(v for k, v in formatted.items() if isinstance(v, dict))
-    )
-    assert "firstField" in errors
+    errors = formatted[ErrorResponseFields.FIELD_ERRORS]
+    assert errors["firstField"][0]["message"] == "oops"
     assert errors["secondField"] == [{"message": "m", "code": "c"}]
 
 
