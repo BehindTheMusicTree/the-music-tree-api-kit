@@ -55,14 +55,6 @@ class ErrorResponse:
         return tuple(exc_type for exception_types, _ in cls._handler_registry for exc_type in exception_types)
 
     @staticmethod
-    def _get_error_code(error: Any, default_code: str = "error") -> str:
-        if isinstance(error, dict) and "unknown_fields" in error:
-            return str(error["unknown_fields"]["code"])
-        if isinstance(error, DRFErrorDetail):
-            return str(error.code) if hasattr(error, "code") else default_code
-        return default_code
-
-    @staticmethod
     def _convert_fields_to_list(fields: list[Any]) -> list[str]:
         return [str(field) for field in fields]
 
@@ -124,6 +116,12 @@ class ErrorResponse:
 
             formatted_errors[camel_case_field] = field_errors
 
+        # No message at all: a "fieldErrors" object with nothing in it would tell the client nothing.
+        if not any(formatted_errors.values()):
+            return {
+                "message": ErrorResponseFields.MESSAGES[ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT],
+                "code": "invalid_input",
+            }
         return {
             "message": ErrorResponseFields.MESSAGES[ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT],
             ErrorResponseFields.FIELD_ERRORS: formatted_errors,
@@ -332,6 +330,12 @@ class ErrorResponse:
                 formatted_error = ErrorResponse._format_from_drf_validation_error_detail(error_detail)
                 return ErrorResponse.create_error_response(
                     error_detail=formatted_error, api_error_code=ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT
+                )
+
+            if not error_detail:
+                return ErrorResponse.create_error_response(
+                    ErrorResponse._format_from_drf_validation_error_detail({}),
+                    ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT,
                 )
 
             # For any other case, wrap it in a standard format
