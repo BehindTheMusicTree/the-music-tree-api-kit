@@ -250,7 +250,13 @@ def test_field_named_unknown_fields_is_a_regular_field_error(exception):
 
 @pytest.mark.parametrize(
     "exception",
-    [DjangoValidationError([]), DjangoValidationError({}), DrfValidationError({}), DrfValidationError([])],
+    [
+        DjangoValidationError([]),
+        DjangoValidationError({}),
+        DrfValidationError({}),
+        DrfValidationError([]),
+        DrfValidationError({"name": []}),
+    ],
 )
 def test_validation_error_without_messages_has_no_empty_field_errors(exception):
     response = ErrorResponse.handle_exception(exception)

@@ -55,10 +55,6 @@ class ErrorResponse:
         return tuple(exc_type for exception_types, _ in cls._handler_registry for exc_type in exception_types)
 
     @staticmethod
-    def _convert_fields_to_list(fields: list[Any]) -> list[str]:
-        return [str(field) for field in fields]
-
-    @staticmethod
     def create_error_response(
         error_detail,
         api_error_code: ApiErrorCodeNumeric = ApiErrorCodeNumeric.VALIDATION_INVALID_INPUT,
