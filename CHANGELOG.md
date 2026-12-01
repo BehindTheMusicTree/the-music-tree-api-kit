@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This file is maintained by release-please from Conventional-Commit PR titles; do not edit it by hand.
 Entries before the release-please adoption were written manually.
 
+## [0.12.9](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/compare/v0.12.8...v0.12.9) (2026-12-01)
+
+
+### Bug Fixes
+
+* format edge-case validation errors ([#72](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/issues/72)) ([bcccac6](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/commit/bcccac673a4ddd410d92d4b291419c68fe409cde))
+
 ## [0.12.8](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/compare/v0.12.7...v0.12.8) (2026-12-01)
 
 
