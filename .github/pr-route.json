@@ -1,0 +1,21 @@
+{
+  "skip_files": [
+    "LICENSE",
+    ".copier-answers.yml",
+    ".pre-commit-config.yaml",
+    ".release-please-manifest.json",
+    "release-please-config.json",
+    ".github/release-policy.json",
+    ".github/workflows/agent-drift.yml",
+    ".github/workflows/org-conformance.yml",
+    ".github/workflows/pr-title.yml",
+    ".github/workflows/release.yml"
+  ],
+  "skip_prefixes": [
+    ".github/skills/",
+    ".pr-descriptions/"
+  ],
+  "skip_suffixes": [
+    ".md"
+  ]
+}

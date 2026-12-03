@@ -58,12 +58,9 @@ There is no automated branch-name enforcement — these prefixes are a conventio
 uv run pytest
 ```
 
-Also run before opening a PR — these are the same checks CI runs (`.github/workflows/validate.yml`, jobs `Lint`, `Fixture makemigrations check`, `Pytest`). CI also runs the shared organization coverage check (`coverage`: lines 80 %, branches 70 %, changed lines 90 %) on the `Pytest` report, and the `Tests success` job fails unless `Pytest` and `coverage` both succeed, or both are skipped because the `Pytest route` job (`scripts/pytest_route.py`) reports `applicable=false` for a documentation-only PR:
+Also run before opening a PR: `bash scripts/check.sh` runs the same lint (pre-commit: ruff, mypy) and tests as CI (`.github/workflows/ci.yml`, managed by Copier from python-project-standards v6). CI adds the `migration-check` job and the shared organization coverage check (`coverage`: lines 80 %, branches 70 %, changed lines 90 %). The `Tests success` job fails unless every test job succeeds, or all are skipped because the `route` job (rules in `.github/pr-route.json`) reports `applicable=false` for a documentation-only PR. The fixture migration check:
 
 ```bash
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy src
 uv run django-admin makemigrations the_music_tree_api_kit --check --dry-run
 ```
 
