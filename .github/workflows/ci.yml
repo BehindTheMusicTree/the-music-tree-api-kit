@@ -22,6 +22,7 @@ jobs:
     uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
     with:
       target: lint
+      python-version: "3.14"
       uv-sync-args: "--all-extras"
 
   pytest:
@@ -30,6 +31,7 @@ jobs:
     uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
     with:
       target: test
+      python-version: "3.14"
       coverage-artifact: coverage-pytest
       uv-sync-args: "--all-extras"
 
