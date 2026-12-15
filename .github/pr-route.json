@@ -12,8 +12,7 @@
     ".github/workflows/release.yml"
   ],
   "skip_prefixes": [
-    ".github/skills/",
-    ".pr-descriptions/"
+    ".github/skills/"
   ],
   "skip_suffixes": [
     ".md"
