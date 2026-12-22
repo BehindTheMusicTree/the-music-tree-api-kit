@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This file is maintained by release-please from Conventional-Commit PR titles; do not edit it by hand.
 Entries before the release-please adoption were written manually.
 
+## [0.12.10](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/compare/v0.12.9...v0.12.10) (2026-12-22)
+
+
+### Documentation
+
+* hand off HTTP-layer maintenance to grow-the-music-tree-api ([#82](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/issues/82)) ([e820536](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/commit/e820536c67bf14c828b22b93af51b7770e0b7e5b))
+
 ## [0.12.9](https://github.com/BehindTheMusicTree/the-music-tree-api-kit/compare/v0.12.8...v0.12.9) (2026-12-01)
 
 
