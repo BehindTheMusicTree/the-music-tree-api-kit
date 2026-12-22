@@ -1,5 +1,8 @@
 # Project guidance
 
+This repository is no longer maintained and publishes no further releases. Make HTTP-layer
+changes in [grow-the-music-tree-api](https://github.com/BehindTheMusicTree/grow-the-music-tree-api), under `packages/api-kit`, with tests in `tests/api_kit`.
+
 `the-music-tree-api-kit` is an installable Django/DRF library for generic HTTP
 infrastructure, consumed by Hear and Grow APIs. Keep consumer-specific models,
 authentication and genre/tree logic out of this package. The sibling genre kit
